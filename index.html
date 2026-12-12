@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Teclado TEA Ultimate v4.0 — Pareto & Telemetría</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #09090b;
+      color: #e4e4e7;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.2rem;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.7rem;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    h2 { font-weight: 700; margin: 0; font-size: 1.15rem; color: #fff; letter-spacing: 0.5px; }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #00ff9d;
+      background: #00ff9d18;
+      color: #00ff9d;
+      transition: all 0.15s;
+    }
+    .badge.qwerty { border-color: #38bdf8; background: #38bdf818; color: #38bdf8; }
+    .badge.colemak { border-color: #f472b6; background: #f472b618; color: #f472b6; }
+
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: #18181b;
+      color: #d4d4d8;
+      border: 1px solid #27272a;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: #00ff9d; color: #fff; }
+    .btn.active-btn { background: #00ff9d22; border-color: #00ff9d; color: #00ff9d; }
+
+    /* Barra de Práctica Guiada */
+    .practice-box {
+      width: 100%;
+      max-width: 960px;
+      background: #121216;
+      border: 1px solid #27272a;
+      border-left: 3px solid #f59e0b;
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      margin-bottom: 0.7rem;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .practice-box.visible { display: flex; }
+    .practice-text { color: #a1a1aa; letter-spacing: 0.5px; }
+    .practice-text span.ok { color: #00ff9d; }
+    .practice-text span.err { color: #fb7185; text-decoration: underline; }
+
+    /* Caja negra principal */
+    textarea {
+      width: 100%;
+      max-width: 960px;
+      height: 140px;
+      background-color: #050507;
+      color: #00ff9d;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 1.15rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 0.7rem;
+      box-shadow: inset 0 2px 12px rgba(0,0,0,0.85);
+    }
+    textarea:focus { border-color: #00ff9d; }
+
+
+    /* Panel de Telemetría en vivo */
+    .telemetry {
+      width: 100%;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 0.9rem;
+    }
+    .stat-card {
+      background: #121216;
+      border: 1px solid #27272a;
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #71717a;
+    }
+    .stat-card strong {
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+      color: #00ff9d;
+    }
+
+    /* Matriz Ortolineal */
+    .matrix-wrapper {
+      background: #121216;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #27272a;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.8);
+      overflow-x: auto;
+    }
+
+    table.kb-table {
+      border-collapse: separate;
+      border-spacing: 5px;
+      user-select: none;
+    }
+
+    table.kb-table td {
+      width: 70px;
+      height: 56px;
+      background: #1b1b20;
+      border: 1px solid #2e2e36;
+      border-bottom: 3px solid #0c0c0f;
+      border-radius: 7px;
+      padding: 4px 6px;
+      vertical-align: top;
+      cursor: pointer;
+      transition: transform 0.05s, background-color 0.12s;
+      position: relative;
+    }
+
+    table.kb-table td.left-col  { border-top: 2px solid #38bdf8; }
+    table.kb-table td.right-col { border-top: 2px solid #fb7185; }
+    table.kb-table td.home-row  { background: #222229; }
+    table.kb-table td.home-row .main { color: #00ff9d; }
+
+    .cell-inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .main {
+      font-size: 1.12rem;
+      font-weight: 700;
+      text-align: center;
+      color: #f4f4f5;
+      line-height: 1.1;
+    }
+    .subs {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.62rem;
+      font-family: monospace;
+      line-height: 1;
+    }
+    .sub-sr { color: #f59e0b; }
+    .sub-alt { color: #38bdf8; }
+
+    td.mod { background: #16161a; text-align: center; vertical-align: middle; }
+    td.mod .main { font-size: 0.7rem; color: #a1a1aa; letter-spacing: 0.3px; }
+
+    td.active, td.latched {
+      background: #00ff9d !important;
+      border-color: #00ff9d !important;
+      transform: translateY(2px);
+    }
+    td.active .main, td.latched .main,
+    td.active .sub-sr, td.latched .sub-sr,
+    td.active .sub-alt, td.latched .sub-alt {
+      color: #09090b !important;
+    }
+
+    .legend {
+      margin-top: 0.8rem;
+      font-size: 0.75rem;
+      color: #71717a;
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .c-sr { color: #f59e0b; font-weight: bold; }
+    .c-alt { color: #38bdf8; font-weight: bold; }
+    .c-tab { color: #00ff9d; font-weight: bold; }
+  </style>
+</head>
+
+
+<body>
+
+  <div class="top-bar">
+    <div class="brand">
+      <h2>TECLADO TEA v4.0</h2>
+      <span id="modeBadge" class="badge" title="Presiona TAB para cambiar">MODO: TEA PARETO</span>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btnPractice">🎯 Modo Práctica</button>
+      <button class="btn" id="btnHeatmap">🔥 Mapa Calor: ON</button>
+      <button class="btn" id="btnAutoCap">🅰️ Auto-Mayús: ON</button>
+      <button class="btn" id="btnCopy">📋 Copiar</button>
+      <button class="btn" id="btnDownload">💾 .TXT</button>
+    </div>
+  </div>
+
+  <div class="practice-box" id="practiceBox">
+    <div class="practice-text" id="practiceText"></div>
+    <button class="btn" id="btnNextPhrase">Siguiente ↻</button>
+  </div>
+
+  <textarea id="editor" autofocus placeholder="Escribe aquí... TAB cambia modo | Shift Der / Alt se quedan abiertos con un toque | Combos: E+A=el, S+R=es, N+T=en, O+I=Borrar"></textarea>
+
+  <div class="telemetry">
+    <div class="stat-card"><span>Velocidad</span><strong id="statPpm">0 PPM</strong></div>
+    <div class="stat-card"><span>Teclas Ahorradas</span><strong id="statSaved">0</strong></div>
+    <div class="stat-card"><span>Alternancia Manos</span><strong id="statAlt">0%</strong></div>
+    <div class="stat-card"><span>Uso Fila Base</span><strong id="statHome">0%</strong></div>
+  </div>
+
+  <div class="matrix-wrapper">
+    <table class="kb-table" id="kbTable">
+      <tr>
+        <td class="mod" data-code="Tab"><div class="main">⇄ TAB<br><small>(MODO)</small></div></td>
+        <td data-code="Digit1"><div class="cell-inner"><span class="main">1</span><div class="subs"><span class="sub-sr">!</span><span class="sub-alt">¡</span></div></div></td>
+        <td data-code="Digit2"><div class="cell-inner"><span class="main">2</span><div class="subs"><span class="sub-sr">"</span><span class="sub-alt">@</span></div></div></td>
+        <td data-code="Digit3"><div class="cell-inner"><span class="main">3</span><div class="subs"><span class="sub-sr">#</span><span class="sub-alt">·</span></div></div></td>
+        <td data-code="Digit4"><div class="cell-inner"><span class="main">4</span><div class="subs"><span class="sub-sr">$</span><span class="sub-alt">€</span></div></div></td>
+        <td data-code="Digit5"><div class="cell-inner"><span class="main">5</span><div class="subs"><span class="sub-sr">%</span><span class="sub-alt">°</span></div></div></td>
+        <td data-code="Digit6"><div class="cell-inner"><span class="main">6</span><div class="subs"><span class="sub-sr">&</span><span class="sub-alt">¬</span></div></div></td>
+        <td data-code="Digit7"><div class="cell-inner"><span class="main">7</span><div class="subs"><span class="sub-sr">/</span><span class="sub-alt">¿</span></div></div></td>
+        <td data-code="Digit8"><div class="cell-inner"><span class="main">8</span><div class="subs"><span class="sub-sr">(</span><span class="sub-alt">[</span></div></div></td>
+        <td data-code="Digit9"><div class="cell-inner"><span class="main">9</span><div class="subs"><span class="sub-sr">)</span><span class="sub-alt">]</span></div></div></td>
+        <td data-code="Digit0"><div class="cell-inner"><span class="main">0</span><div class="subs"><span class="sub-sr">=</span><span class="sub-alt">?</span></div></div></td>
+        <td class="mod" data-code="Backspace"><div class="main">⌫<br>BORRAR</div></td>
+      </tr>
+      <tr>
+        <td class="mod" data-code="Escape"><div class="main">ESC<br>LIMPIAR</div></td>
+        <td class="left-col" data-code="KeyQ"></td>
+        <td class="left-col" data-code="KeyW"></td>
+        <td class="left-col" data-code="KeyE"></td>
+        <td class="left-col" data-code="KeyR"></td>
+        <td class="left-col" data-code="KeyT"></td>
+        <td class="right-col" data-code="KeyY"></td>
+        <td class="right-col" data-code="KeyU"></td>
+        <td class="right-col" data-code="KeyI"></td>
+        <td class="right-col" data-code="KeyO"></td>
+        <td class="right-col" data-code="KeyP"></td>
+        <td class="mod" data-code="Repeat"><div class="main">★ REP<br><small>(F2)</small></div></td>
+      </tr>
+      <tr>
+        <td class="mod" data-code="CapsLock"><div class="main">BLOQ<br>MAYÚS</div></td>
+        <td class="left-col home-row" data-code="KeyA"></td>
+        <td class="left-col home-row" data-code="KeyS"></td>
+        <td class="left-col home-row" data-code="KeyD"></td>
+        <td class="left-col home-row" data-code="KeyF"></td>
+        <td class="left-col home-row" data-code="KeyG"></td>
+        <td class="right-col home-row" data-code="KeyH"></td>
+        <td class="right-col home-row" data-code="KeyJ"></td>
+        <td class="right-col home-row" data-code="KeyK"></td>
+        <td class="right-col home-row" data-code="KeyL"></td>
+        <td class="right-col home-row" data-code="Semicolon"></td>
+        <td class="mod" data-code="Enter"><div class="main">↵<br>ENTER</div></td>
+      </tr>
+      <tr>
+        <td class="mod" data-code="ShiftLeft"><div class="main">⇧ MAYÚS<br>(IZQ)</div></td>
+        <td class="left-col" data-code="KeyZ"></td>
+        <td class="left-col" data-code="KeyX"></td>
+        <td class="left-col" data-code="KeyC"></td>
+        <td class="left-col" data-code="KeyV"></td>
+        <td class="left-col" data-code="KeyB"></td>
+        <td class="right-col" data-code="KeyN"></td>
+        <td class="right-col" data-code="KeyM"></td>
+        <td class="right-col" data-code="Comma"></td>
+        <td class="right-col" data-code="Period"></td>
+        <td class="right-col" data-code="Slash"></td>
+        <td class="mod" data-code="ShiftRight"><div class="main">⇧ FUNC<br>(DER)</div></td>
+      </tr>
+      <tr>
+        <td colspan="2" class="mod" data-code="ControlLeft"><div class="main">CTRL (Z/Y)</div></td>
+        <td colspan="2" class="mod" data-code="AltLeft"><div class="main">ALT (CAPA 2)</div></td>
+        <td colspan="4" class="mod" data-code="Space"><div class="main">ESPACIO</div></td>
+        <td colspan="2" class="mod" data-code="AltRight"><div class="main">TILDE (´)</div></td>
+        <td colspan="2" class="mod" data-code="Backquote"><div class="main">★ REPEAT</div></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="legend">
+    <span><span class="c-tab">TAB</span> = TEA → QWERTY → Colemak</span>
+    <span><span class="c-sr">Naranja</span> = Shift Der (Tap-Toggle)</span>
+    <span><span class="c-alt">Azul</span> = Alt (Tap-Toggle)</span>
+    <span><strong>Combos:</strong> E+A=el | S+R=es | N+T=en | O+I=Borrar</span>
+  </div>
+
+
+  <script>
+    const editor = document.getElementById('editor');
+    const modeBadge = document.getElementById('modeBadge');
+    const practiceBox = document.getElementById('practiceBox');
+    const practiceText = document.getElementById('practiceText');
+
+    window.addEventListener('load', () => { loadSaved(); editor.focus(); });
+    window.addEventListener('focus', () => editor.focus());
+
+    const modes = ['experimental', 'qwerty', 'colemak'];
+    let currentModeIdx = 0;
+
+    // Estado de modificadores y funciones Pro
+    let state = { shiftLeft: false, shiftRight: false, alt: false, tilde: false, caps: false };
+    let srLocked = false, srUsed = false;
+    let altLocked = false, altUsed = false;
+    let heatmapOn = true, autoCapOn = true, practiceOn = false;
+    let lastOutput = '';
+
+    // Telemetría en tiempo real
+    let telemetry = { start: null, keystrokes: 0, saved: 0, altHands: 0, homeHits: 0, lastHand: null, heat: {} };
+
+    // Historial Ctrl+Z / Ctrl+Y
+    let historyStack = [''];
+    let historyIndex = 0;
+
+    // 1. DISTRIBUCIÓN TEA PARETO v4.0 (D subida a fila base + E/A separadas en dedos distintos)
+    const expLayout = {
+      // Fila Superior
+      'KeyQ': { base: 'q', sr: 'que',  alt: 'qui', hand: 'L', home: false },
+      'KeyW': { base: 'b', sr: '',     alt: 'br',  hand: 'L', home: false },
+      'KeyE': { base: 'g', sr: '',     alt: 'gr',  hand: 'L', home: false },
+      'KeyR': { base: 'c', sr: 'con ', alt: 'ch',  hand: 'L', home: false },
+      'KeyT': { base: 'l', sr: 'los ', alt: 'll',  hand: 'L', home: false },
+      'KeyY': { base: 'h', sr: '',     alt: 'ha ', hand: 'R', home: false },
+      'KeyU': { base: 'j', sr: '',     alt: 'je',  hand: 'R', home: false },
+      'KeyI': { base: 'u', sr: '',     alt: 'ü',   hand: 'R', home: false },
+      'KeyO': { base: 'f', sr: '',     alt: 'fr',  hand: 'R', home: false },
+      'KeyP': { base: 'w', sr: '',     alt: 'wh',  hand: 'R', home: false },
+      // Fila Base (D en fila base izquierda; E y A separadas en derecha)
+      'KeyA': { base: 'd', sr: 'del ', alt: 'de ',   hand: 'L', home: true },
+      'KeyS': { base: 's', sr: 'sin ', alt: 'sh',    hand: 'L', home: true },
+      'KeyD': { base: 'r', sr: '',     alt: 'rr',    hand: 'L', home: true },
+      'KeyF': { base: 'n', sr: 'no ',  alt: 'ción',  hand: 'L', home: true },
+      'KeyG': { base: 't', sr: '',     alt: 'tr',    hand: 'L', home: true },
+      'KeyH': { base: 'y', sr: '',     alt: 'ya ',   hand: 'R', home: true },
+      'KeyJ': { base: 'e', sr: '',     alt: 'el ',   hand: 'R', home: true },
+      'KeyK': { base: 'a', sr: '',     alt: 'al ',   hand: 'R', home: true },
+      'KeyL': { base: 'o', sr: '',     alt: 'os',    hand: 'R', home: true },
+      'Semicolon': { base: 'i', sr: '', alt: 'ing',  hand: 'R', home: true },
+      // Fila Inferior
+      'KeyZ': { base: 'x', sr: '',     alt: '¡',     hand: 'L', home: false },
+      'KeyX': { base: 'v', sr: '',     alt: 'ver ',  hand: 'L', home: false },
+      'KeyC': { base: 'm', sr: 'más ', alt: 'mente', hand: 'L', home: false },
+      'KeyV': { base: 'p', sr: 'por ', alt: 'para ', hand: 'L', home: false },
+      'KeyB': { base: 'z', sr: '',     alt: '¿',     hand: 'L', home: false },
+      'KeyN': { base: 'k', sr: '',     alt: 'km',    hand: 'R', home: false },
+      'KeyM': { base: '-', sr: '_',    alt: '—',     hand: 'R', home: false },
+      'Comma': { base: '.', sr: ':',   alt: '...',   hand: 'R', home: false },
+      'Period': { base: ',', sr: ';',  alt: '«»',    hand: 'R', home: false },
+      'Slash': { base: 'ñ', sr: '',    alt: 'año',   hand: 'R', home: false }
+    };
+
+    const qwertyMap = {
+      'KeyQ':'q','KeyW':'w','KeyE':'e','KeyR':'r','KeyT':'t','KeyY':'y','KeyU':'u','KeyI':'i','KeyO':'o','KeyP':'p',
+      'KeyA':'a','KeyS':'s','KeyD':'d','KeyF':'f','KeyG':'g','KeyH':'h','KeyJ':'j','KeyK':'k','KeyL':'l','Semicolon':'ñ',
+      'KeyZ':'z','KeyX':'x','KeyC':'c','KeyV':'v','KeyB':'b','KeyN':'n','KeyM':'m','Comma':',','Period':'.','Slash':'-'
+    };
+
+    const colemakMap = {
+      'KeyQ':'q','KeyW':'w','KeyE':'f','KeyR':'p','KeyT':'g','KeyY':'j','KeyU':'l','KeyI':'u','KeyO':'y','KeyP':';',
+      'KeyA':'a','KeyS':'r','KeyD':'s','KeyF':'t','KeyG':'d','KeyH':'h','KeyJ':'n','KeyK':'e','KeyL':'i','Semicolon':'o',
+      'KeyZ':'z','KeyX':'x','KeyC':'c','KeyV':'v','KeyB':'b','KeyN':'k','KeyM':'m','Comma':',','Period':'.','Slash':'ñ'
+    };
+
+    const numMap = { 'Digit1':'1','Digit2':'2','Digit3':'3','Digit4':'4','Digit5':'5','Digit6':'6','Digit7':'7','Digit8':'8','Digit9':'9','Digit0':'0' };
+    const numShift = { 'Digit1':'!','Digit2':'"','Digit3':'#','Digit4':'$','Digit5':'%','Digit6':'&','Digit7':'/','Digit8':'(','Digit9':')','Digit0':'=' };
+    const numAlt = { 'Digit1':'¡','Digit2':'@','Digit3':'·','Digit4':'€','Digit5':'°','Digit6':'¬','Digit7':'¿','Digit8':'[','Digit9':']','Digit0':'?' };
+    const accents = { 'a':'á','e':'é','i':'í','o':'ó','u':'ú','A':'Á','E':'É','I':'Í','O':'Ó','U':'Ú' };
+    const smartTokens = ['mente','ción','para ','con ','los ','por ','sin ','del ','que','qui','sh','ch','ll','rr','de ','el ','al ','en ','es ','tr','br','gr','fr','...'];
+
+    const phrases = [
+      "El veloz murciélago hindú comía feliz cardillo y kiwi.",
+      "La cigüeña tocaba el saxofón detrás del palenque de paja.",
+      "Quiere la boca exhausta vid, kiwi, piña y fugaz jamón.",
+      "En un lugar de la Mancha, de cuyo nombre no quiero acordarme.",
+      "La excelencia tecnológica requiere precisión, calma y diseño limpio."
+    ];
+    let phraseIdx = 0;
+
+
+    function saveHistory() {
+      const val = editor.value;
+      localStorage.setItem('tea_editor_text', val);
+      if (historyStack[historyIndex] === val) return;
+      historyStack = historyStack.slice(0, historyIndex + 1);
+      historyStack.push(val);
+      if (historyStack.length > 150) historyStack.shift(); else historyIndex++;
+    }
+
+    function loadSaved() {
+      const saved = localStorage.getItem('tea_editor_text');
+      if (saved) { editor.value = saved; historyStack = [saved]; }
+    }
+
+    function undo() { if (historyIndex > 0) { historyIndex--; editor.value = historyStack[historyIndex]; updatePractice(); } }
+    function redo() { if (historyIndex < historyStack.length - 1) { historyIndex++; editor.value = historyStack[historyIndex]; updatePractice(); } }
+
+    function renderMatrix() {
+      const mode = modes[currentModeIdx];
+      modeBadge.className = 'badge ' + (mode === 'experimental' ? '' : mode);
+      modeBadge.textContent = mode === 'experimental' ? 'MODO: TEA PARETO' :
+                              mode === 'qwerty' ? 'MODO: QWERTY' : 'MODO: COLEMAK';
+
+      Object.keys(expLayout).forEach(code => {
+        const td = document.querySelector(`td[data-code="${code}"]`);
+        if (!td) return;
+        if (mode === 'experimental') {
+          const item = expLayout[code];
+          td.innerHTML = `<div class="cell-inner"><span class="main">${item.base.toUpperCase()}</span><div class="subs"><span class="sub-sr">${item.sr.trim()}</span><span class="sub-alt">${item.alt.trim()}</span></div></div>`;
+        } else {
+          const char = mode === 'qwerty' ? qwertyMap[code] : colemakMap[code];
+          td.innerHTML = `<div class="cell-inner"><span class="main">${char.toUpperCase()}</span><div class="subs"><span></span><span></span></div></div>`;
+        }
+      });
+      applyHeatmap();
+    }
+
+    function applyHeatmap() {
+      const maxHit = Math.max(1, ...Object.values(telemetry.heat));
+      Object.keys(expLayout).forEach(code => {
+        const td = document.querySelector(`td[data-code="${code}"]`);
+        if (!td) return;
+        if (!heatmapOn || !telemetry.heat[code]) { td.style.boxShadow = ''; return; }
+        const intensity = Math.min(0.65, (telemetry.heat[code] / maxHit) * 0.65);
+        td.style.boxShadow = `inset 0 0 14px rgba(0, 255, 157, ${intensity})`;
+      });
+    }
+
+    function updateTelemetry(code, outputLen) {
+      if (!telemetry.start) telemetry.start = Date.now();
+      telemetry.keystrokes++;
+      if (outputLen > 1) telemetry.saved += (outputLen - 1);
+
+      const info = expLayout[code];
+      if (info) {
+        if (info.home) telemetry.homeHits++;
+        if (telemetry.lastHand && telemetry.lastHand !== info.hand) telemetry.altHands++;
+        telemetry.lastHand = info.hand;
+        telemetry.heat[code] = (telemetry.heat[code] || 0) + 1;
+        applyHeatmap();
+      }
+
+      const mins = (Date.now() - telemetry.start) / 60000;
+      const ppm = mins > 0.03 ? Math.round((editor.value.trim().length / 5) / mins) : 0;
+      const altPct = telemetry.keystrokes > 1 ? Math.round((telemetry.altHands / (telemetry.keystrokes - 1)) * 100) : 0;
+      const homePct = telemetry.keystrokes > 0 ? Math.round((telemetry.homeHits / telemetry.keystrokes) * 100) : 0;
+
+      document.getElementById('statPpm').textContent = `${ppm} PPM`;
+      document.getElementById('statSaved').textContent = telemetry.saved;
+      document.getElementById('statAlt').textContent = `${altPct}%`;
+      document.getElementById('statHome').textContent = `${homePct}%`;
+    }
+
+    function shouldAutoCap(textBefore) {
+      if (!autoCapOn) return false;
+      const trimmed = textBefore.replace(/[ \t]+$/, '');
+      if (trimmed.length === 0) return true;
+      return /[.!?¿¡\n]$/.test(trimmed);
+    }
+
+    function insertText(str, code = null) {
+      let start = editor.selectionStart, end = editor.selectionEnd;
+      let before = editor.value.substring(0, start);
+
+      // Limpieza inteligente: evitar doble espacio antes de puntuación o tras macro
+      if (/^[.,;:!?]/.test(str) && before.endsWith(' ')) {
+        before = before.slice(0, -1);
+        start--;
+      }
+      if (str.startsWith(' ') && before.endsWith(' ')) {
+        str = str.trimStart();
+      }
+
+      // Auto-Capitalización al iniciar oración
+      if (str.length > 0 && /^[a-záéíóúñü]/.test(str) && shouldAutoCap(before)) {
+        str = str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      editor.value = before + str + editor.value.substring(end);
+      editor.selectionStart = editor.selectionEnd = start + str.length;
+      lastOutput = str;
+      saveHistory();
+      if (code) updateTelemetry(code, str.length);
+      updatePractice();
+    }
+
+    function smartBackspace() {
+      const start = editor.selectionStart, end = editor.selectionEnd;
+      if (start !== end) {
+        editor.value = editor.value.substring(0, start) + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = start;
+        saveHistory(); updatePractice(); return;
+      }
+      if (start === 0) return;
+      const textBefore = editor.value.substring(0, start);
+      let deleteCount = 1;
+      if (modes[currentModeIdx] === 'experimental') {
+        for (const token of smartTokens) {
+          if (textBefore.toLowerCase().endsWith(token)) { deleteCount = token.length; break; }
+        }
+      }
+      editor.value = editor.value.substring(0, start - deleteCount) + editor.value.substring(end);
+      editor.selectionStart = editor.selectionEnd = start - deleteCount;
+      saveHistory(); updatePractice();
+    }
+
+    function updatePractice() {
+      if (!practiceOn) return;
+      const target = phrases[phraseIdx];
+      const typed = editor.value;
+      let html = '';
+      for (let i = 0; i < target.length; i++) {
+        if (i < typed.length) {
+          html += typed[i] === target[i] ? `<span class="ok">${target[i]}</span>` : `<span class="err">${target[i]}</span>`;
+        } else {
+          html += target[i];
+        }
+      }
+      practiceText.innerHTML = html;
+      if (typed === target) {
+        setTimeout(() => { phraseIdx = (phraseIdx + 1) % phrases.length; editor.value = ''; updatePractice(); }, 450);
+      }
+    }
+
+
+
+    // Combos simultáneos (Chords < 45ms) en modo TEA
+    let recentPress = { code: null, time: 0 };
+    const combos = {
+      'KeyJ+KeyK': 'el ', // E + A = el
+      'KeyS+KeyD': 'es ', // S + R = es
+      'KeyF+KeyG': 'en ', // N + T = en
+      'KeyL+Semicolon': 'BACKSPACE' // O + I = Borrar rápido
+    };
+
+    function checkCombo(code) {
+      if (modes[currentModeIdx] !== 'experimental') return false;
+      const now = Date.now();
+      if (recentPress.code && recentPress.code !== code && (now - recentPress.time) < 45) {
+        const pair1 = `${recentPress.code}+${code}`;
+        const pair2 = `${code}+${recentPress.code}`;
+        const action = combos[pair1] || combos[pair2];
+        if (action) {
+          smartBackspace(); // Quita la primera tecla del combo que entró milisegundos antes
+          if (action === 'BACKSPACE') smartBackspace();
+          else insertText(action);
+          recentPress = { code: null, time: 0 };
+          return true;
+        }
+      }
+      recentPress = { code, time: now };
+      return false;
+    }
+
+    function updateModVisuals() {
+      document.querySelector('[data-code="ShiftLeft"]').classList.toggle('latched', state.shiftLeft);
+      document.querySelector('[data-code="ShiftRight"]').classList.toggle('latched', state.shiftRight);
+      document.querySelector('[data-code="AltLeft"]').classList.toggle('latched', state.alt);
+      document.querySelector('[data-code="AltRight"]').classList.toggle('latched', state.tilde);
+      document.querySelector('[data-code="CapsLock"]').classList.toggle('latched', state.caps);
+    }
+
+    function flashKey(code) {
+      const el = document.querySelector(`td[data-code="${code}"]`);
+      if (!el) return;
+      el.classList.add('active');
+      setTimeout(() => el.classList.remove('active'), 110);
+    }
+
+    function cycleMode() { currentModeIdx = (currentModeIdx + 1) % modes.length; renderMatrix(); flashKey('Tab'); }
+
+    function handleInput(code) {
+      flashKey(code);
+      if (code === 'Tab') { cycleMode(); return; }
+      if (code === 'Escape') {
+        editor.value = ''; saveHistory();
+        telemetry = { start: null, keystrokes: 0, saved: 0, altHands: 0, homeHits: 0, lastHand: null, heat: {} };
+        applyHeatmap(); updatePractice(); return;
+      }
+      if (code === 'Backspace') { smartBackspace(); return; }
+      if (code === 'Space') { insertText(' '); return; }
+      if (code === 'Enter') { insertText('\n'); return; }
+      if (code === 'Backquote' || code === 'Repeat' || code === 'F2') {
+        if (lastOutput) insertText(lastOutput.toLowerCase());
+        return;
+      }
+
+      if (checkCombo(code)) return;
+
+      const mode = modes[currentModeIdx];
+      if (numMap[code]) {
+        let out = numMap[code];
+        if (state.alt && numAlt[code]) out = numAlt[code];
+        else if ((state.shiftLeft || state.shiftRight) && numShift[code]) out = numShift[code];
+        insertText(out, code); return;
+      }
+
+      if (expLayout[code]) {
+        let out = '';
+        if (mode === 'experimental') {
+          const item = expLayout[code];
+          if (state.alt && item.alt) out = item.alt;
+          else if (state.shiftRight) out = item.sr ? item.sr : item.base.toUpperCase();
+          else if (state.shiftLeft || state.caps) out = item.base.toUpperCase();
+          else out = item.base;
+        } else {
+          const baseChar = mode === 'qwerty' ? qwertyMap[code] : colemakMap[code];
+          out = (state.shiftLeft || state.shiftRight || state.caps) ? baseChar.toUpperCase() : baseChar;
+        }
+        if (state.tilde && accents[out]) { out = accents[out]; state.tilde = false; }
+        insertText(out, code);
+        updateModVisuals();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['AltLeft', 'AltRight', 'Tab', 'F2'].includes(e.code)) e.preventDefault();
+      if (document.activeElement !== editor) editor.focus();
+
+      if (e.ctrlKey || e.metaKey) {
+        if (e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+        if (e.code === 'KeyY') { e.preventDefault(); redo(); return; }
+        return;
+      }
+
+      if (e.key.startsWith('Arrow')) return;
+      if (e.code === 'Tab') { cycleMode(); return; }
+      if (e.code === 'CapsLock') { state.caps = !state.caps; updateModVisuals(); return; }
+      if (e.code === 'ShiftLeft') { state.shiftLeft = true; updateModVisuals(); return; }
+
+      // Tap-Toggle híbrido en Shift Derecho
+      if (e.code === 'ShiftRight') {
+        if (!e.repeat) {
+          if (srLocked) { srLocked = false; state.shiftRight = false; srUsed = true; }
+          else { state.shiftRight = true; srUsed = false; }
+          updateModVisuals();
+        }
+        return;
+      }
+
+      // Tap-Toggle híbrido en Alt Izquierdo
+      if (e.code === 'AltLeft') {
+        if (!e.repeat) {
+          if (altLocked) { altLocked = false; state.alt = false; altUsed = true; }
+          else { state.alt = true; altUsed = false; }
+          updateModVisuals();
+        }
+        return;
+      }
+
+      if (e.code === 'AltRight') { state.tilde = !state.tilde; updateModVisuals(); return; }
+
+      if (expLayout[e.code] || numMap[e.code] || ['Space', 'Enter', 'Backspace', 'Escape', 'Backquote', 'F2'].includes(e.code)) {
+        e.preventDefault();
+        if (state.shiftRight && !srLocked) srUsed = true;
+        if (state.alt && !altLocked) altUsed = true;
+        handleInput(e.code);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault();
+      if (e.code === 'ShiftLeft') { state.shiftLeft = false; updateModVisuals(); }
+      if (e.code === 'ShiftRight') {
+        if (srUsed) { state.shiftRight = false; srLocked = false; }
+        else { state.shiftRight = true; srLocked = true; }
+        updateModVisuals();
+      }
+      if (e.code === 'AltLeft') {
+        if (altUsed) { state.alt = false; altLocked = false; }
+        else { state.alt = true; altLocked = true; }
+        updateModVisuals();
+      }
+    });
+
+    document.querySelectorAll('td[data-code]').forEach(td => {
+      td.addEventListener('click', () => {
+        editor.focus();
+        const code = td.dataset.code;
+        if (code === 'ShiftLeft') { state.shiftLeft = !state.shiftLeft; updateModVisuals(); return; }
+        if (code === 'ShiftRight') { state.shiftRight = !state.shiftRight; srLocked = state.shiftRight; updateModVisuals(); return; }
+        if (code === 'AltLeft') { state.alt = !state.alt; altLocked = state.alt; updateModVisuals(); return; }
+        if (code === 'AltRight') { state.tilde = !state.tilde; updateModVisuals(); return; }
+        if (code === 'CapsLock') { state.caps = !state.caps; updateModVisuals(); return; }
+        handleInput(code);
+        if (!['ShiftLeft','ShiftRight','AltLeft','AltRight','CapsLock'].includes(code)) {
+          state.shiftLeft = false;
+          if (!srLocked) state.shiftRight = false;
+          if (!altLocked) state.alt = false;
+          updateModVisuals();
+        }
+      });
+    });
+
+    // Botones de la barra superior
+    modeBadge.addEventListener('click', () => { editor.focus(); cycleMode(); });
+    document.getElementById('btnPractice').addEventListener('click', (e) => {
+      practiceOn = !practiceOn;
+      e.target.classList.toggle('active-btn', practiceOn);
+      practiceBox.classList.toggle('visible', practiceOn);
+      if (practiceOn) { editor.value = ''; updatePractice(); }
+      editor.focus();
+    });
+    document.getElementById('btnNextPhrase').addEventListener('click', () => {
+      phraseIdx = (phraseIdx + 1) % phrases.length; editor.value = ''; updatePractice(); editor.focus();
+    });
+    document.getElementById('btnHeatmap').addEventListener('click', (e) => {
+      heatmapOn = !heatmapOn;
+      e.target.textContent = `🔥 Mapa Calor: ${heatmapOn ? 'ON' : 'OFF'}`;
+      applyHeatmap(); editor.focus();
+    });
+    document.getElementById('btnAutoCap').addEventListener('click', (e) => {
+      autoCapOn = !autoCapOn;
+      e.target.textContent = `🅰️ Auto-Mayús: ${autoCapOn ? 'ON' : 'OFF'}`;
+      editor.focus();
+    });
+    document.getElementById('btnCopy').addEventListener('click', () => {
+      navigator.clipboard.writeText(editor.value); editor.focus();
+    });
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      const blob = new Blob([editor.value], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'texto-teclado-tea.txt';
+      a.click(); editor.focus();
+    });
+
+    renderMatrix();
+    editor.focus();
+  </script>
+</body>
+</html>
