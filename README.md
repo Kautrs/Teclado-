@@ -1,13 +1,16 @@
-TEA Layout (Serie G) — Distribución de teclado ergonómica diseñada desde cero para el español. Escribe con la calma y fluidez de una taza de té. Dominio Público (CC0).
-# 🍵 TEA Layout (Teclado Ergonómico Adaptado)
-### *Serie G — Diseño & Ingeniería Experimental*
+# 🟪 RUMPGESTKERLAGT // TECLADO TEA v4.0 · ERGONOMÍA Y FRENTE DE PARETO (`SERIE G`)
 
-> **"Escribir no debería sentirse como una carrera contra la fatiga, sino fluir con la calma y el ritmo de una buena taza de té."**
+> **PROTOCOLO DE CANON ABIERTO (CC0 — DOMINIO PÚBLICO):**  
+> *Base histórica fija de Rumptkgest (1890–1929); libre expansión a partir de 1930. Distribución ergonómica, simulador con telemetría y documentación liberados bajo Dominio Público (CC0 1.0).*
 
-**TEA** es una distribución de teclado ortolineal/dividida diseñada desde cero para la estructura lingüística del **español**. A diferencia de QWERTY (creado en el siglo XIX para evitar atascos mecánicos) o de Colemak y Dvorak (optimizados originalmente para el inglés), TEA está construido en torno al **frente de Pareto** del idioma español: máxima alternancia de manos, mínimo choque de dedos y macros lingüísticas nativas.
+## 🧭 Propósito Ideológico y Técnico (Ergonomía Lingüística sin Inercia Mecánica)
+**«Las herramientas humanas deben adaptarse a la anatomía y a la lengua real de quien escribe, no a los atascos mecánicos de una máquina del siglo XIX.»**  
+Frente a la imposición histórica de QWERTY (diseñado para frenar al mecanógrafo) y de Colemak/Dvorak (calibrados para la frecuencia de letras del inglés), **TEA (Teclado Ergonómico Adaptado)** aplica el rigor de las **Series G** a la estructura estadística del español. Maximiza el uso de la fila base, la alternancia entre manos y la reducción de distancia recorrida mediante combos nativos (`E+A = el`, `S+R = es`, `N+T = en`) y tecla de repetición (`★ REP`).
+
+* **Simulador Interactivo con Telemetría en Vivo:** [https://kautrs.github.io/Teclado-TEA/](https://kautrs.github.io/Teclado-TEA/)
+* **Folio de Referencia:** `DOC-ERG-01.0` · Estándar de Ingeniería de Cero Error.
 
 ---
-
 ## 📊 TEA frente a los estándares actuales (Métricas en Español)
 
 Evaluado sobre un corpus literario y técnico en español, **TEA v4.0** supera a QWERTY, Colemak y Dvorak Español en los indicadores clave de velocidad y salud ergonómica:
